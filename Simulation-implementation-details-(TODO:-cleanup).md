@@ -101,7 +101,21 @@ For example, it is known that once EMB is applied the effect can range between 1
 (the higher, the shorter). These are discussed by Aldrin et al. (2017) (see §2.2.3, equations 19-20).
 
 ## Farms, Sea cages & Reservoir
-Farm consists of multiple sea cages. Reservoir is the external environment that is also modelled as a constant inflow of sea lice into farms.
+Farm consists of multiple sea cages. ~~Reservoir is the external environment that is also modelled as a constant inflow of sea lice into farms.~~
+
+Reservoir is modelled after the following hierarchical model (_ours_, not based on other models):
+
+```
+a = constant (we estimate 0.003)
+b = const (we estimate 150)
+D(t) = a*N_offspring(t) + b = a*sum((offspring(t, farm) for farm in farms))
+alpha(t) = alpha(t-1) + D(t)/sum(D(t)
+Ext(t, cage) = Multinomial(sum(D(t)), Dirichlet(alpha(t))
+```
+
+In other worlds, we describe a linear relationship between the number of offspring adsorbed by the reservoir and the actual number of L1-L2 lice that will thus re-enter the cages. The multinomial distribution naturally models the generation of discrete events without replacement, and the Dirichlet distribution is the conjugated prior of the multinomial distribution, allowing for a natural application of Bayes's rule to infer the new population genotype resistance.
+
+We assume lice can enter the cages only once they have hatched, and assume the choice between the stages they can assume (L1, L2) is chosen with a simple Bernoullian trial for each genotype in Ext(t, cage).
 
 ### Model outline
 Given sea cages populated with fish (based on farm data) at each development stage, at each considered timestep perform the following updates:
